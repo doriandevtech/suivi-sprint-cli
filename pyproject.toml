@@ -9,6 +9,9 @@ description = "CLI de suivi de backlog, vélocité et burndown de sprint (donné
 requires-python = ">=3.11"
 dependencies = []
 
+[project.scripts]
+suivi-sprint = "suivi_sprint.cli:point_entree"
+
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 
