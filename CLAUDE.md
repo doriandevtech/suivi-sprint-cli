@@ -36,7 +36,11 @@ Les fichiers de `data/` contiennent les données réelles de l'utilisateur. Ils 
 - `metrics.py` : `velocites`, `moyenne_glissante`, `jours_ouvres`, `burndown`. **Fonctions pures**, sans I/O, sans accès à l'horloge (la date du jour est un paramètre). Elles renvoient des résultats avec un champ `avertissements`.
   - Convention de signe du burndown : écart = `restant − idéal`, positif = retard.
   - `moyenne_glissante` lève `ValueError` si N ≤ 0 et renvoie `None` sans valeur.
-- `cli.py` : sous-commandes argparse. Pas de logique métier, seulement appels aux modules ci-dessus et mise en forme.
+- `cli.py` : sous-commandes argparse. Pas de logique métier, seulement appels aux modules ci-dessus et mise en forme. Seule couche qui écrit sur stdout/stderr et lit la date du jour (défaut de `--date`).
+  - Option commune `--dossier` (défaut `data`) : dossier contenant `backlog.csv` et `sprints.csv`.
+  - Codes de sortie : 0 succès, 1 erreur de données ou d'usage, 2 erreur d'argument.
+  - Avertissements sur stderr, résultats sur stdout.
+- `__main__.py` : point d'entrée `python -m suivi_sprint`. Le script `suivi-sprint` (pyproject) pointe vers `cli.point_entree`.
 
 Ne pas faire dépendre `metrics.py` de `backlog.py` ou du système de fichiers.
 
@@ -132,8 +136,8 @@ Chaque message de commit se termine par la ligne de co-auteur imposée par l'env
 
 - [x] Étape 1 : modèle et chargement/validation des CSV (20 tests passent)
 - [x] Étape 2 : calculs de `metrics.py` (53 tests passent au total)
-- [ ] Étape 3 : CLI
-- [ ] Étape 4 : tests pytest
+- [x] Étape 3 : CLI (sous-commandes lister, ajouter, statut, assigner, velocite, burndown ; tests dans tests/test_cli.py)
+- [x] Étape 4 : tests pytest (120 tests : codes 0/1/2 de chaque sous-commande, dates mal formées, écriture atomique, garde-fou `tests/conftest.py` sur `exemples/` et `data/`)
 - [ ] Étape 5 : README d'utilisation
 
 Mettre cette liste à jour à chaque étape terminée.
