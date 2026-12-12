@@ -5,6 +5,11 @@ jamais lue ici ; les dates nécessaires sont des paramètres.
 
 Convention de signe : l'écart d'un jour est ``restant - idéal``.
 Positif = en retard (il reste plus de points que prévu), négatif = en avance.
+
+Avertissement « terminé sans date_fin » : le chargeur (backlog.py) rejette déjà ce
+cas comme erreur de données. Cet avertissement est donc un garde-fou pour les
+appels directs à la bibliothèque, avec des objets construits en mémoire. La CLI
+ne peut pas l'atteindre.
 """
 
 from __future__ import annotations
