@@ -3,3 +3,7 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 *.tmp
+
+# Données réelles du backlog : ne jamais versionner.
+# Les exemples fictifs vivent dans exemples/ (versionné).
+data/
