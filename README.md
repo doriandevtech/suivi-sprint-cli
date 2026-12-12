@@ -142,6 +142,25 @@ pytest
 Les tests travaillent sur des copies dans un dossier temporaire. Un garde-fou
 (`tests/conftest.py`) échoue si un test modifie `exemples/` ou crée `data/`.
 
+## Dépannage
+
+**macOS : `No module named suivi_sprint`, ou `suivi-sprint: command not found`.**
+Après `pip install -e .`, macOS peut marquer le fichier `.pth` de l'installation éditable
+comme « caché ». Python ignore alors ce fichier sans message d'erreur. Pour le vérifier, le
+mot `hidden` apparaît dans la liste longue :
+
+```bash
+ls -lO .venv/lib/python3.12/site-packages/__editable__*.pth
+```
+
+Pour corriger, retirer le drapeau (adapter `python3.12` à la version de ton venv) :
+
+```bash
+chflags nohidden .venv/lib/python3.12/site-packages/__editable__*.pth
+```
+
+La cause exacte n'est pas identifiée : le drapeau peut revenir après une réinstallation.
+
 ## Limites connues
 
 - Les jours ouvrés sont du lundi au vendredi. Les jours fériés se passent avec `--jours-feries`,
