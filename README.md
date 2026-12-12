@@ -170,3 +170,7 @@ La cause exacte n'est pas identifiée : le drapeau peut revenir après une réin
   temps, la dernière écriture l'emporte. L'écriture reste atomique : un fichier ne peut
   jamais être à moitié écrit.
 - `assigner` ne permet pas de retirer un ticket de son sprint.
+- **Injection de formule CSV** : un titre ou un nom commençant par `=`, `+`, `-` ou `@` peut
+  être interprété comme une formule si `backlog.csv` est ouvert dans Excel ou LibreOffice.
+  N'ouvre pas dans un tableur un backlog dont tu ne maîtrises pas le contenu, et évite de
+  saisir des titres commençant par ces caractères.
