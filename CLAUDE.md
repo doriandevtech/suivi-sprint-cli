@@ -29,10 +29,13 @@ Les fichiers de `data/` contiennent les données réelles de l'utilisateur. Ils 
 
 ## Architecture
 
+- `modeles.py` : dataclasses `Ticket` et `Sprint`. Aucune I/O, importable partout.
 - `csvutils.py` : lecture validée d'un CSV (en-tête, BOM), écriture atomique, conversions de dates et d'entiers, exception `ErreurDonnees`.
-- `backlog.py` : modèle `Ticket`, lecture, validation et écriture de `backlog.csv`. Seule couche qui touche à ce fichier.
-- `sprints.py` : modèle `Sprint`, lecture et validation de `sprints.csv`.
-- `metrics.py` : vélocité et burndown. **Fonctions pures**, sans I/O, sans accès à l'horloge (la date du jour est un paramètre).
+- `backlog.py` : lecture, validation et écriture de `backlog.csv`. Seule couche qui touche à ce fichier.
+- `sprints.py` : lecture et validation de `sprints.csv`.
+- `metrics.py` : `velocites`, `moyenne_glissante`, `jours_ouvres`, `burndown`. **Fonctions pures**, sans I/O, sans accès à l'horloge (la date du jour est un paramètre). Elles renvoient des résultats avec un champ `avertissements`.
+  - Convention de signe du burndown : écart = `restant − idéal`, positif = retard.
+  - `moyenne_glissante` lève `ValueError` si N ≤ 0 et renvoie `None` sans valeur.
 - `cli.py` : sous-commandes argparse. Pas de logique métier, seulement appels aux modules ci-dessus et mise en forme.
 
 Ne pas faire dépendre `metrics.py` de `backlog.py` ou du système de fichiers.
@@ -128,7 +131,7 @@ Chaque message de commit se termine par la ligne de co-auteur imposée par l'env
 ## État d'avancement
 
 - [x] Étape 1 : modèle et chargement/validation des CSV (20 tests passent)
-- [ ] Étape 2 : calculs de `metrics.py`
+- [x] Étape 2 : calculs de `metrics.py` (53 tests passent au total)
 - [ ] Étape 3 : CLI
 - [ ] Étape 4 : tests pytest
 - [ ] Étape 5 : README d'utilisation
