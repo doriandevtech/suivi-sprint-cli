@@ -16,7 +16,9 @@ Données :
 - Statuts : `backlog`, `a_faire`, `en_cours`, `termine`
 - Dates au format ISO `AAAA-MM-JJ`.
 
-Les fichiers de `data/` contiennent les données réelles de l'utilisateur. Ne jamais les modifier, supprimer ou remplacer dans un test ou un refactoring. Les tests utilisent des fixtures dans `tests/`.
+Les fichiers de `data/` contiennent les données réelles de l'utilisateur. Ils sont exclus du dépôt (`.gitignore`) : ne jamais les versionner, ni les modifier, supprimer ou remplacer dans un test ou un refactoring. Les tests utilisent des fixtures dans `tests/`.
+
+`exemples/` contient des CSV de démonstration **fictifs** (noms et tickets inventés), versionnés pour servir de référence aux lecteurs du dépôt. Un test vérifie qu'ils restent valides. Ne jamais y mettre de données réelles.
 
 ## Stack
 
@@ -101,6 +103,26 @@ ruff format src tests
 - Avant de modifier un format de CSV, le signaler : il casse les données existantes. Prévoir une migration ou une lecture tolérante.
 - Ne pas ajouter de dépendance sans demande.
 - Ne pas committer sans demande explicite de l'utilisateur.
+
+## Messages de commit
+
+Format : `type(périmètre): description`, en français, à l'impératif, en minuscules, sans point final, 72 caractères maximum sur la première ligne.
+
+Exemple : `feat(modele): validation et écriture atomique des CSV`
+
+Types autorisés :
+- `feat` : nouvelle fonctionnalité visible (commande, calcul)
+- `fix` : correction d'un bug
+- `test` : ajout ou modification de tests uniquement
+- `refactor` : réorganisation sans changement de comportement
+- `docs` : README, CLAUDE.md, commentaires
+- `chore` : configuration, `.gitignore`, `pyproject.toml`, dépendances
+
+Périmètres usuels : `modele` (backlog, sprints, csvutils), `metriques`, `cli`, `exemples`, `config`.
+
+Un commit = un changement cohérent qui passe `pytest`. Le corps du message, s'il existe, explique le pourquoi, pas le quoi.
+
+Chaque message de commit se termine par la ligne de co-auteur imposée par l'environnement de travail (`Co-Authored-By: ...`), séparée du corps par une ligne vide.
 - Le scaffold Node.js initial (`package.json`, `src/index.js`, README Node) ne fait pas partie de la cible. Il ne doit pas être étendu. Sa suppression est à confirmer par l'utilisateur.
 
 ## État d'avancement
