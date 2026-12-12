@@ -91,7 +91,7 @@ def _ticket_depuis_valeurs(
         ) from None
 
     if statut == "termine" and date_fin is None:
-        raise erreur("ticket terminé sans date_fin")
+        raise erreur(f"ticket {valeurs['id']} terminé sans date_fin")
 
     return Ticket(
         id=valeurs["id"],

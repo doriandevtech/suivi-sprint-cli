@@ -74,11 +74,14 @@ def test_statut_inconnu_donne_la_ligne(tmp_path: Path) -> None:
     assert "statut inconnu « fini »" in info.value.detail
 
 
-def test_termine_sans_date_fin(tmp_path: Path) -> None:
+def test_termine_sans_date_fin_donne_ligne_et_identifiant(tmp_path: Path) -> None:
     chemin = ecrire_fixture(tmp_path, ENTETE + "T-1,Login,3,termine,S1,,\n")
 
-    with pytest.raises(ErreurDonnees, match="terminé sans date_fin"):
+    with pytest.raises(ErreurDonnees) as info:
         lire_backlog(chemin)
+
+    assert info.value.ligne == 2
+    assert info.value.detail == "ticket T-1 terminé sans date_fin"
 
 
 def test_estimation_non_entiere(tmp_path: Path) -> None:
