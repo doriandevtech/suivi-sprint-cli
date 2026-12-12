@@ -7,3 +7,6 @@ __pycache__/
 # Données réelles du backlog : ne jamais versionner.
 # Les exemples fictifs vivent dans exemples/ (versionné).
 data/
+
+# Métadonnées macOS
+.DS_Store
