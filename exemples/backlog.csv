@@ -1,6 +1,6 @@
 id,titre,estimation,statut,sprint,assigne,date_fin
-DEMO-1,Créer la page de connexion,5,termine,S1,Alice,2026-01-09
-DEMO-2,Valider le formulaire d'inscription,3,termine,S1,Bob,2026-01-12
+DEMO-1,Créer la page de connexion,5,termine,S1,Alice,2027-01-08
+DEMO-2,Valider le formulaire d'inscription,3,termine,S1,Bob,2027-01-11
 DEMO-3,Envoyer l'e-mail de bienvenue,2,en_cours,S1,Alice,
 DEMO-4,Journaliser les erreurs d'authentification,3,a_faire,S1,Bob,
 DEMO-5,Exporter le tableau de bord en CSV,5,a_faire,S2,,
