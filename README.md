@@ -1,0 +1,153 @@
+# suivi-sprint-cli
+
+Outil en ligne de commande pour suivre un backlog de tickets stocké en CSV, calculer la
+vélocité de chaque sprint et tracer le burndown d'un sprint. Aucun serveur, aucune base de
+données, aucun réseau : tout tient dans deux fichiers CSV.
+
+## Installation
+
+Prérequis : Python 3.11 ou plus.
+
+```bash
+git clone https://github.com/doriandevtech/suivi-sprint-cli.git
+cd suivi-sprint-cli
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+L'installation en mode éditable (`-e`) installe la commande `suivi-sprint` et l'extra `dev`
+(pytest). La bibliothèque standard suffit à l'exécution.
+
+## Données
+
+La CLI lit deux fichiers dans un dossier, `data/` par défaut (option `--dossier` pour un
+autre emplacement).
+
+**`backlog.csv`** : un ticket par ligne.
+
+| Colonne | Contenu |
+|---|---|
+| `id` | identifiant unique, par exemple `T-1` |
+| `titre` | libellé du ticket |
+| `estimation` | points entiers, positifs ou nuls ; vide accepté (compté 0) |
+| `statut` | `backlog`, `a_faire`, `en_cours` ou `termine` |
+| `sprint` | nom du sprint de rattachement, vide si aucun |
+| `assigne` | personne assignée, facultatif |
+| `date_fin` | date `AAAA-MM-JJ`, obligatoire si `termine` |
+
+**`sprints.csv`** : un sprint par ligne.
+
+| Colonne | Contenu |
+|---|---|
+| `nom` | identifiant du sprint, par exemple `S1` |
+| `debut`, `fin` | dates `AAAA-MM-JJ`, début avant ou égal à fin |
+| `capacite` | points, facultatif |
+
+Le répertoire `data/` n'est pas versionné : il contient vos données réelles. Le répertoire
+`exemples/` contient des données fictives, avec lesquelles vous pouvez essayer les commandes.
+
+## Commandes
+
+```text
+suivi-sprint [--dossier DOSSIER] COMMANDE ...
+```
+
+| Commande | Rôle |
+|---|---|
+| `lister [--sprint S] [--statut X]` | affiche les tickets, filtrables par sprint et par statut |
+| `ajouter TITRE [--id] [--estimation N] [--sprint S] [--assigne A] [--statut X] [--date D]` | ajoute un ticket ; l'identifiant par défaut est `T-N`, N étant le plus grand numéro existant + 1 |
+| `statut ID STATUT [--date D]` | change le statut ; passer à `termine` pose la date de fin (aujourd'hui par défaut), la quitter l'efface |
+| `assigner ID SPRINT` | rattache un ticket à un sprint existant |
+| `velocite [--n N] [--date D]` | vélocité de chaque sprint, et moyenne glissante sur les N derniers sprints terminés |
+| `burndown SPRINT [--jours-feries D]` | restant jour par jour, ligne idéale et écart ; `--jours-feries` est répétable |
+
+Les dates `--date` et `--jours-feries` sont au format `AAAA-MM-JJ`.
+
+**Convention de signe** : l'écart du burndown est `restant − idéal`. Un écart positif signifie
+que le sprint est en retard, un écart négatif qu'il est en avance.
+
+## Exemple de session
+
+Les commandes suivantes travaillent sur `exemples/`. Elles ne modifient aucun fichier, sauf
+`ajouter`, `statut` et `assigner`.
+
+Lister les tickets d'un sprint :
+
+```console
+$ suivi-sprint lister --dossier exemples --sprint S1
+ID      TITRE                                       PTS  STATUT    SPRINT  ASSIGNÉ
+DEMO-1  Créer la page de connexion                  5    termine   S1      Alice
+DEMO-2  Valider le formulaire d'inscription         3    termine   S1      Bob
+DEMO-3  Envoyer l'e-mail de bienvenue               2    en_cours  S1      Alice
+DEMO-4  Journaliser les erreurs d'authentification  3    a_faire   S1      Bob
+```
+
+Vélocité et moyenne glissante. `--date` fixe la date de référence : seuls les sprints finis
+avant cette date entrent dans la moyenne. Sans cette option, c'est la date du jour.
+
+```console
+$ suivi-sprint velocite --dossier exemples --date 2027-02-01
+SPRINT  DÉBUT       FIN         VÉLOCITÉ  ÉTAT
+S1      2027-01-04  2027-01-15  8         terminé
+S2      2027-01-18  2027-01-29  0         terminé
+
+Moyenne glissante sur les 2 derniers sprints terminés : 4.0 pts
+```
+
+Burndown du sprint S1. Le périmètre est de 13 points, réparti sur 10 jours ouvrés.
+
+```console
+$ suivi-sprint burndown S1 --dossier exemples
+JOUR        RESTANT  IDÉAL  ÉCART
+2027-01-04  13       11.7   +1.3
+2027-01-05  13       10.4   +2.6
+2027-01-06  13       9.1    +3.9
+2027-01-07  13       7.8    +5.2
+2027-01-08  8        6.5    +1.5
+2027-01-11  5        5.2    -0.2
+2027-01-12  5        3.9    +1.1
+2027-01-13  5        2.6    +2.4
+2027-01-14  5        1.3    +3.7
+2027-01-15  5        0.0    +5.0
+
+Sprint S1 · périmètre : 13 pts. Écart = restant − idéal (positif = en retard).
+```
+
+Une erreur de données ou d'usage s'affiche sur stderr, avec le code de sortie 1 :
+
+```console
+$ suivi-sprint statut DEMO-9 termine --dossier exemples
+erreur : ticket inconnu « DEMO-9 »
+```
+
+## Codes de sortie
+
+| Code | Signification |
+|---|---|
+| `0` | succès |
+| `1` | erreur de données ou d'usage : CSV invalide, fichier absent, ticket ou sprint inconnu, identifiant déjà pris |
+| `2` | erreur d'argument : option inconnue, valeur hors choix, date mal formée, `--n` non positif, commande absente |
+
+Les résultats vont sur la sortie standard. Les erreurs et les avertissements vont sur la
+sortie d'erreur. Un avertissement n'interrompt pas la commande : par exemple, un ticket
+sans estimation compte 0 point et un avertissement est affiché.
+
+## Tests
+
+```bash
+pytest
+```
+
+Les tests travaillent sur des copies dans un dossier temporaire. Un garde-fou
+(`tests/conftest.py`) échoue si un test modifie `exemples/` ou crée `data/`.
+
+## Limites connues
+
+- Les jours ouvrés sont du lundi au vendredi. Les jours fériés se passent avec `--jours-feries`,
+  il n'y a pas de calendrier intégré.
+- Un ticket `termine` sans `date_fin` est rejeté au chargement : c'est une erreur de données.
+- Il n'y a pas de verrou entre processus : si deux commandes écrivent `backlog.csv` en même
+  temps, la dernière écriture l'emporte. L'écriture reste atomique : un fichier ne peut
+  jamais être à moitié écrit.
+- `assigner` ne permet pas de retirer un ticket de son sprint.
