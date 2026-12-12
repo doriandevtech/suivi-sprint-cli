@@ -1,0 +1,114 @@
+# CLAUDE.md — suivi-sprint-cli
+
+Guide de travail pour Claude Code sur ce dépôt.
+
+## Contexte du projet
+
+Outil CLI en Python qui gère un backlog de tickets stocké en CSV. Il calcule :
+- la **vélocité** : points terminés par sprint, et moyenne glissante ;
+- le **burndown** d'un sprint : points restants jour par jour, avec ligne idéale.
+
+Utilisateur principal : un·e développeur·se ou une personne qui pilote un sprint en local. Pas de serveur, pas de base de données, pas de réseau.
+
+Données :
+- `data/backlog.csv` : `id, titre, estimation, statut, sprint, assigne, date_fin`
+- `data/sprints.csv` : `nom, debut, fin, capacite`
+- Statuts : `backlog`, `a_faire`, `en_cours`, `termine`
+- Dates au format ISO `AAAA-MM-JJ`.
+
+Les fichiers de `data/` contiennent les données réelles de l'utilisateur. Ne jamais les modifier, supprimer ou remplacer dans un test ou un refactoring. Les tests utilisent des fixtures dans `tests/`.
+
+## Stack
+
+- Python 3.11+ (3.12 utilisée pour le venv `.venv/`)
+- Bibliothèque standard uniquement pour l'exécution (`csv`, `argparse`, `datetime`, `dataclasses`).
+- `pytest` en dépendance de développement. Aucune autre dépendance sans accord explicite.
+- Packaging : `pyproject.toml`, paquet dans `src/suivi_sprint/`.
+
+## Architecture
+
+- `csvutils.py` : lecture validée d'un CSV (en-tête, BOM), écriture atomique, conversions de dates et d'entiers, exception `ErreurDonnees`.
+- `backlog.py` : modèle `Ticket`, lecture, validation et écriture de `backlog.csv`. Seule couche qui touche à ce fichier.
+- `sprints.py` : modèle `Sprint`, lecture et validation de `sprints.csv`.
+- `metrics.py` : vélocité et burndown. **Fonctions pures**, sans I/O, sans accès à l'horloge (la date du jour est un paramètre).
+- `cli.py` : sous-commandes argparse. Pas de logique métier, seulement appels aux modules ci-dessus et mise en forme.
+
+Ne pas faire dépendre `metrics.py` de `backlog.py` ou du système de fichiers.
+
+## Conventions de code
+
+- Code, docstrings, messages d'erreur et textes d'aide : **en français**. Les noms de colonnes CSV suivent le même choix.
+- Style : PEP 8, formaté avec `ruff format` si disponible. Lignes ≤ 100 caractères.
+- Typage : annotations de types sur toutes les fonctions publiques.
+- Données : `dataclass` (ou `NamedTuple`) pour les tickets et les sprints. Pas de dictionnaires bruts qui circulent entre modules.
+- Erreurs : une exception dédiée (`ErreurDonnees`) pour un CSV invalide, avec le fichier et le numéro de ligne dans le message. La CLI l'attrape et affiche un message propre, code de sortie 1.
+- Pas de `print` dans les modules métier : seule la CLI écrit sur stdout.
+- Pas de valeur codée en dur pour les chemins : les chemins de données passent par la configuration ou un argument.
+- Écriture du CSV : écrire dans un fichier temporaire puis remplacer, pour ne pas corrompre `backlog.csv` en cas d'interruption.
+- Dates : toujours `datetime.date`, jamais de chaîne comparée telle quelle.
+
+## Cas limites à respecter
+
+- Ticket sans `estimation` : compté 0 point et signalé dans la sortie (avertissement, pas erreur).
+- Ticket `termine` sans `date_fin` : erreur de validation.
+- Ticket `termine` dont `date_fin` est hors de la période du sprint : compté dans la vélocité du sprint auquel il est rattaché, signalé dans le burndown.
+- Sprint sans ticket : vélocité 0, burndown avec total 0, pas de crash.
+- Ligne CSV mal formée ou statut inconnu : erreur avec numéro de ligne.
+
+## Commandes
+
+Installation (une fois le `pyproject.toml` en place) :
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+Tests :
+
+```bash
+pytest                 # tous les tests
+pytest tests/test_metrics.py -q   # un fichier
+pytest -k velocite     # filtrer par nom
+```
+
+Lancer la CLI :
+
+```bash
+python -m suivi_sprint --help
+python -m suivi_sprint lister --sprint S1
+python -m suivi_sprint velocite --n 3
+python -m suivi_sprint burndown S1
+```
+
+Lint et format (si `ruff` est installé) :
+
+```bash
+ruff check src tests
+ruff format src tests
+```
+
+## Tests
+
+- Tout calcul de `metrics.py` a un test, y compris les cas limites ci-dessus.
+- Les tests de `backlog.py` utilisent `tmp_path` de pytest, jamais `data/`.
+- Un test de CLI vérifie le code de sortie et le message d'erreur, pas seulement l'absence de crash.
+- Un bug corrigé s'accompagne d'un test qui échouait avant la correction.
+
+## Règles de travail
+
+- Avant de modifier un format de CSV, le signaler : il casse les données existantes. Prévoir une migration ou une lecture tolérante.
+- Ne pas ajouter de dépendance sans demande.
+- Ne pas committer sans demande explicite de l'utilisateur.
+- Le scaffold Node.js initial (`package.json`, `src/index.js`, README Node) ne fait pas partie de la cible. Il ne doit pas être étendu. Sa suppression est à confirmer par l'utilisateur.
+
+## État d'avancement
+
+- [x] Étape 1 : modèle et chargement/validation des CSV (20 tests passent)
+- [ ] Étape 2 : calculs de `metrics.py`
+- [ ] Étape 3 : CLI
+- [ ] Étape 4 : tests pytest
+- [ ] Étape 5 : README d'utilisation
+
+Mettre cette liste à jour à chaque étape terminée.
