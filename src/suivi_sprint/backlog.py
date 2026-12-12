@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
-from datetime import date
 from pathlib import Path
 
 from suivi_sprint.csvutils import (
@@ -16,6 +14,7 @@ from suivi_sprint.csvutils import (
     formater_entier,
     lire_lignes,
 )
+from suivi_sprint.modeles import Ticket
 
 STATUTS: tuple[str, ...] = ("backlog", "a_faire", "en_cours", "termine")
 COLONNES: tuple[str, ...] = (
@@ -27,17 +26,6 @@ COLONNES: tuple[str, ...] = (
     "assigne",
     "date_fin",
 )
-
-
-@dataclass(frozen=True)
-class Ticket:
-    id: str
-    titre: str
-    estimation: int | None
-    statut: str
-    sprint: str | None
-    assigne: str | None
-    date_fin: date | None
 
 
 def lire_backlog(chemin: Path) -> list[Ticket]:

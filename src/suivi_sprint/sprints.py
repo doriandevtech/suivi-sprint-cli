@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import date
 from pathlib import Path
 
 from suivi_sprint.csvutils import (
@@ -12,16 +10,9 @@ from suivi_sprint.csvutils import (
     entier_optionnel,
     lire_lignes,
 )
+from suivi_sprint.modeles import Sprint
 
 COLONNES: tuple[str, ...] = ("nom", "debut", "fin", "capacite")
-
-
-@dataclass(frozen=True)
-class Sprint:
-    nom: str
-    debut: date
-    fin: date
-    capacite: int | None
 
 
 def lire_sprints(chemin: Path) -> list[Sprint]:
