@@ -138,6 +138,6 @@ Chaque message de commit se termine par la ligne de co-auteur imposée par l'env
 - [x] Étape 2 : calculs de `metrics.py` (53 tests passent au total)
 - [x] Étape 3 : CLI (sous-commandes lister, ajouter, statut, assigner, velocite, burndown ; tests dans tests/test_cli.py)
 - [x] Étape 4 : tests pytest (120 tests : codes 0/1/2 de chaque sous-commande, dates mal formées, écriture atomique, garde-fou `tests/conftest.py` sur `exemples/` et `data/`)
-- [ ] Étape 5 : README d'utilisation
+- [x] Étape 5 : README d'utilisation
 
 Mettre cette liste à jour à chaque étape terminée.
