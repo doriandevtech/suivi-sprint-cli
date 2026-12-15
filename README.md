@@ -59,6 +59,7 @@ suivi-sprint [--dossier DOSSIER] COMMANDE ...
 | `ajouter TITRE [--id] [--estimation N] [--sprint S] [--assigne A] [--statut X] [--date D]` | ajoute un ticket ; l'identifiant par défaut est `T-N`, N étant le plus grand numéro existant + 1 |
 | `statut ID STATUT [--date D]` | change le statut ; passer à `termine` pose la date de fin (aujourd'hui par défaut), la quitter l'efface |
 | `assigner ID SPRINT` | rattache un ticket à un sprint existant |
+| `assigner ID --retirer` | retire le ticket de son sprint (il redevient sans sprint) |
 | `velocite [--n N] [--date D]` | vélocité de chaque sprint, et moyenne glissante sur les N derniers sprints terminés |
 | `burndown SPRINT [--jours-feries D]` | restant jour par jour, ligne idéale et écart ; `--jours-feries` est répétable |
 
@@ -169,7 +170,6 @@ La cause exacte n'est pas identifiée : le drapeau peut revenir après une réin
 - Il n'y a pas de verrou entre processus : si deux commandes écrivent `backlog.csv` en même
   temps, la dernière écriture l'emporte. L'écriture reste atomique : un fichier ne peut
   jamais être à moitié écrit.
-- `assigner` ne permet pas de retirer un ticket de son sprint.
 - **Injection de formule CSV** : un titre ou un nom commençant par `=`, `+`, `-` ou `@` peut
   être interprété comme une formule si `backlog.csv` est ouvert dans Excel ou LibreOffice.
   N'ouvre pas dans un tableur un backlog dont tu ne maîtrises pas le contenu, et évite de
