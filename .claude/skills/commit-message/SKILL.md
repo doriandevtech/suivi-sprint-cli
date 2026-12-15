@@ -52,10 +52,11 @@ Rédiger le message ne déclenche pas le commit. Ne lance `git commit` que si l'
 ## Exemple complet
 
 ```
-fix(modele): rejette un ticket termine sans date_fin
+feat(cli): permet de retirer un ticket de son sprint
 
-Sans date, la vélocité attribuait le ticket à un sprint au hasard
-puisque la comparaison avec la fenêtre du sprint échouait silencieusement.
+Un ticket rattaché par erreur à un sprint ne pouvait être remis au
+backlog : `assigner` exigeait toujours un nom de sprint. Le drapeau
+`--retirer` lève ce blocage sans permettre de l'utiliser par accident.
 
 Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
 ```
