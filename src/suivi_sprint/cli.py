@@ -93,7 +93,9 @@ def construire_parseur() -> argparse.ArgumentParser:
     p.add_argument("--date", type=_date_iso, help="date de fin si termine (défaut : aujourd'hui)")
     p.set_defaults(func=cmd_statut)
 
-    p = sous.add_parser("assigner", parents=[commun], help="rattacher un ticket à un sprint, ou le retirer")
+    p = sous.add_parser(
+        "assigner", parents=[commun], help="rattacher un ticket à un sprint, ou le retirer"
+    )
     p.add_argument("id", help="identifiant du ticket")
     p.add_argument("sprint", nargs="?", help="nom du sprint (doit exister) ; absent avec --retirer")
     p.add_argument("--retirer", action="store_true",
