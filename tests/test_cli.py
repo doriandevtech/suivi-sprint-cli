@@ -1,4 +1,5 @@
 import shutil
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -309,6 +310,49 @@ def test_assigner_sprint_inconnu_refuse(dossier: Path, capsys: pytest.CaptureFix
 
     assert code == 1
     assert "sprint inconnu" in capsys.readouterr().err
+
+
+def test_assigner_retirer_vide_le_sprint(dossier: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    code = lancer(dossier, "assigner", "DEMO-1", "--retirer")
+
+    assert code == 0
+    assert "retiré de son sprint" in capsys.readouterr().out
+    ticket = next(t for t in lire_backlog(dossier / "backlog.csv") if t.id == "DEMO-1")
+    assert ticket.sprint is None
+
+
+def test_assigner_retirer_ne_touche_pas_aux_autres_champs(dossier: Path) -> None:
+    avant = next(t for t in lire_backlog(dossier / "backlog.csv") if t.id == "DEMO-1")
+
+    lancer(dossier, "assigner", "DEMO-1", "--retirer")
+
+    apres = next(t for t in lire_backlog(dossier / "backlog.csv") if t.id == "DEMO-1")
+    assert replace(apres, sprint=avant.sprint) == avant
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["assigner", "DEMO-1", "S1", "--retirer"],
+        ["assigner", "DEMO-1", "--retirer", "S1"],
+    ],
+)
+def test_assigner_sprint_et_retirer_ensemble_quitte_avec_code_2(
+    dossier: Path, args: list[str]
+) -> None:
+    with pytest.raises(SystemExit) as info:
+        main([*args, "--dossier", str(dossier)])
+
+    assert info.value.code == 2
+
+
+def test_assigner_retirer_sur_ticket_inconnu_renvoie_1(
+    dossier: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code = lancer(dossier, "assigner", "X-9", "--retirer")
+
+    assert code == 1
+    assert "ticket inconnu « X-9 »" in capsys.readouterr().err
 
 
 # --- velocite --------------------------------------------------------------

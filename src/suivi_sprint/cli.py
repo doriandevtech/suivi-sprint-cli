@@ -93,9 +93,13 @@ def construire_parseur() -> argparse.ArgumentParser:
     p.add_argument("--date", type=_date_iso, help="date de fin si termine (défaut : aujourd'hui)")
     p.set_defaults(func=cmd_statut)
 
-    p = sous.add_parser("assigner", parents=[commun], help="rattacher un ticket à un sprint")
+    p = sous.add_parser(
+        "assigner", parents=[commun], help="rattacher un ticket à un sprint, ou le retirer"
+    )
     p.add_argument("id", help="identifiant du ticket")
-    p.add_argument("sprint", help="nom du sprint (doit exister)")
+    p.add_argument("sprint", nargs="?", help="nom du sprint (doit exister) ; absent avec --retirer")
+    p.add_argument("--retirer", action="store_true",
+                   help="retirer le ticket de son sprint (sans SPRINT)")
     p.set_defaults(func=cmd_assigner)
 
     p = sous.add_parser("velocite", parents=[commun], help="vélocité par sprint et moyenne glissante")
@@ -124,6 +128,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if not hasattr(args, "func"):
         parseur.error("une commande est attendue (voir --help)")
+    if args.commande == "assigner" and args.retirer == bool(args.sprint):
+        parseur.error("assigner attend SPRINT, ou --retirer seul (pas les deux, pas aucun)")
 
     try:
         return args.func(args)
@@ -266,13 +272,18 @@ def cmd_statut(args: argparse.Namespace) -> int:
 
 
 def cmd_assigner(args: argparse.Namespace) -> int:
-    _verifier_sprint_existe(args, args.sprint)
+    if not args.retirer:
+        _verifier_sprint_existe(args, args.sprint)
     chemin = _chemin(args, NOM_BACKLOG)
     tickets = lire_backlog(chemin)
     index = _trouver_ticket(tickets, args.id)
-    tickets[index] = replace(tickets[index], sprint=args.sprint)
+    nouveau = None if args.retirer else args.sprint
+    tickets[index] = replace(tickets[index], sprint=nouveau)
     ecrire_backlog(chemin, tickets)
-    print(f"{args.id} rattaché au sprint {args.sprint}.")
+    if args.retirer:
+        print(f"{args.id} retiré de son sprint.")
+    else:
+        print(f"{args.id} rattaché au sprint {args.sprint}.")
     return 0
 
 
