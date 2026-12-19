@@ -143,6 +143,9 @@ pytest
 Les tests travaillent sur des copies dans un dossier temporaire. Un garde-fou
 (`tests/conftest.py`) échoue si un test modifie `exemples/` ou crée `data/`.
 
+Une CI GitHub Actions lance `ruff check`, `pytest` et `pip-audit` sur Python 3.11, 3.12
+et 3.13, à chaque pull request et à chaque push sur `master`.
+
 ## Dépannage
 
 **macOS : `No module named suivi_sprint`, ou `suivi-sprint: command not found`.**
@@ -169,7 +172,8 @@ La cause exacte n'est pas identifiée : le drapeau peut revenir après une réin
 - Un ticket `termine` sans `date_fin` est rejeté au chargement : c'est une erreur de données.
 - Il n'y a pas de verrou entre processus : si deux commandes écrivent `backlog.csv` en même
   temps, la dernière écriture l'emporte. L'écriture reste atomique : un fichier ne peut
-  jamais être à moitié écrit.
+  jamais être à moitié écrit. Le contenu est aussi synchronisé sur disque (`fsync`) avant le
+  remplacement, donc une coupure de courant pendant l'écriture ne vide pas le fichier.
 - **Injection de formule CSV** : protégée à l'écriture. Dans `id`, `titre`, `sprint` et
   `assigne`, une valeur dont le premier caractère utile (espaces de tête ignorés) est `=`, `+`,
   `-`, `@` ou une apostrophe, ainsi qu'une valeur commençant par une tabulation ou un retour
