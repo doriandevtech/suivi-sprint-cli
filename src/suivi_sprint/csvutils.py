@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import os
+import re
 import tempfile
 from collections.abc import Iterable, Iterator, Sequence
 from datetime import date
@@ -94,6 +95,33 @@ def entier_optionnel(valeur: str) -> int | None:
     if nombre < 0:
         raise ValueError("valeur négative")
     return nombre
+
+
+CARACTERES_FORMULE: tuple[str, ...] = ("=", "+", "-", "@", "\t", "\r")
+
+# Apostrophe ajoutée devant une valeur qu'un tableur lirait comme formule.
+_PREFIXE_NEUTRALISATION = "'"
+_MOTIF_NEUTRALISE = re.compile(r"'[=+\-@\t\r']")
+
+
+def neutraliser_formule(valeur: str) -> str:
+    """Protège une valeur contre l'injection de formule dans un tableur.
+
+    Une valeur commençant par un caractère de ``CARACTERES_FORMULE`` reçoit une
+    apostrophe devant. Une valeur qui commence déjà par une apostrophe suivie
+    d'un caractère de neutralisation la reçoit aussi, pour que
+    ``retirer_neutralisation`` la restitue à l'identique.
+    """
+    if valeur.startswith(CARACTERES_FORMULE) or _MOTIF_NEUTRALISE.match(valeur):
+        return _PREFIXE_NEUTRALISATION + valeur
+    return valeur
+
+
+def retirer_neutralisation(valeur: str) -> str:
+    """Inverse ``neutraliser_formule`` : retire l'apostrophe de protection."""
+    if _MOTIF_NEUTRALISE.match(valeur):
+        return valeur[1:]
+    return valeur
 
 
 def formater_date(valeur: date | None) -> str:
