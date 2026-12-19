@@ -1,3 +1,3 @@
 """Suivi de backlog, vélocité et burndown de sprint."""
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"

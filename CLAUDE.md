@@ -111,6 +111,15 @@ ruff format src tests
 - Ne pas ajouter de dépendance sans demande.
 - Ne pas committer sans demande explicite de l'utilisateur.
 
+## Publier une version
+
+Une version se publie par une PR dédiée, puis un tag annoté sur le commit fusionné.
+
+1. Passer la version dans `pyproject.toml` et dans `src/suivi_sprint/__init__.py`. Le test `tests/test_version.py` échoue si les deux diffèrent.
+2. Ajouter une section à `CHANGELOG.md` : `Ajouté`, `Changé`, `Corrigé`, avec une phrase par changement visible pour l'utilisateur. Signaler tout changement de format CSV.
+3. Vérifier que la CI est verte, puis fusionner la PR.
+4. Créer le tag annoté `vX.Y.Z` sur le commit fusionné, avec le même numéro de version que `pyproject.toml`, puis publier la release GitHub avec le contenu de la section `CHANGELOG.md`.
+
 ## Messages de commit
 
 Format : `type(périmètre): description`, en français, à l'impératif, en minuscules, sans point final, 72 caractères maximum sur la première ligne.

@@ -165,6 +165,10 @@ chflags nohidden .venv/lib/python3.12/site-packages/__editable__*.pth
 
 La cause exacte n'est pas identifiée : le drapeau peut revenir après une réinstallation.
 
+## Versions
+
+Les changements de chaque version sont listés dans [CHANGELOG.md](CHANGELOG.md).
+
 ## Limites connues
 
 - Les jours ouvrés sont du lundi au vendredi. Les jours fériés se passent avec `--jours-feries`,
