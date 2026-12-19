@@ -134,10 +134,13 @@ Chaque message de commit se termine par la ligne de co-auteur imposée par l'env
 
 ## État d'avancement
 
-- [x] Étape 1 : modèle et chargement/validation des CSV (20 tests passent)
-- [x] Étape 2 : calculs de `metrics.py` (53 tests passent au total)
+- [x] Étape 1 : modèle et chargement/validation des CSV
+- [x] Étape 2 : calculs de `metrics.py`
 - [x] Étape 3 : CLI (sous-commandes lister, ajouter, statut, assigner, velocite, burndown ; tests dans tests/test_cli.py)
-- [x] Étape 4 : tests pytest (120 tests : codes 0/1/2 de chaque sous-commande, dates mal formées, écriture atomique, garde-fou `tests/conftest.py` sur `exemples/` et `data/`)
+- [x] Étape 4 : tests pytest (codes 0/1/2 de chaque sous-commande, dates mal formées, écriture atomique, garde-fou `tests/conftest.py` sur `exemples/` et `data/`)
 - [x] Étape 5 : README d'utilisation
+- [x] Étape 6 : audit de sécurité (injection de formule CSV, écriture durable `fsync`, CI GitHub Actions avec `pip-audit`, Dependabot)
+
+Le nombre de tests n'est pas recopié ici : il change à chaque ajout. La suite complète se lance avec `pytest`.
 
 Mettre cette liste à jour à chaque étape terminée.
