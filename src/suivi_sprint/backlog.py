@@ -13,6 +13,8 @@ from suivi_sprint.csvutils import (
     formater_date,
     formater_entier,
     lire_lignes,
+    neutraliser_formule,
+    retirer_neutralisation,
 )
 from suivi_sprint.modeles import Ticket
 
@@ -44,15 +46,19 @@ def lire_backlog(chemin: Path) -> list[Ticket]:
 
 
 def ecrire_backlog(chemin: Path, tickets: Sequence[Ticket]) -> None:
-    """Écrit backlog.csv de façon atomique."""
+    """Écrit backlog.csv de façon atomique.
+
+    Les colonnes texte sont neutralisées contre l'injection de formule
+    (voir ``csvutils.neutraliser_formule``) ; la lecture les restitue.
+    """
     lignes = [
         [
-            t.id,
-            t.titre,
+            neutraliser_formule(t.id),
+            neutraliser_formule(t.titre),
             formater_entier(t.estimation),
             t.statut,
-            t.sprint or "",
-            t.assigne or "",
+            neutraliser_formule(t.sprint or ""),
+            neutraliser_formule(t.assigne or ""),
             formater_date(t.date_fin),
         ]
         for t in tickets
@@ -65,6 +71,10 @@ def _ticket_depuis_valeurs(
 ) -> Ticket:
     def erreur(message: str) -> ErreurDonnees:
         return ErreurDonnees(chemin, numero, message)
+
+    # Restitue les valeurs neutralisées à l'écriture (round-trip exact).
+    for colonne in ("id", "titre", "sprint", "assigne"):
+        valeurs[colonne] = retirer_neutralisation(valeurs[colonne])
 
     if not valeurs["id"]:
         raise erreur("id vide")

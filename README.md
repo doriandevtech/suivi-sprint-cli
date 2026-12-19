@@ -170,7 +170,11 @@ La cause exacte n'est pas identifiée : le drapeau peut revenir après une réin
 - Il n'y a pas de verrou entre processus : si deux commandes écrivent `backlog.csv` en même
   temps, la dernière écriture l'emporte. L'écriture reste atomique : un fichier ne peut
   jamais être à moitié écrit.
-- **Injection de formule CSV** : un titre ou un nom commençant par `=`, `+`, `-` ou `@` peut
-  être interprété comme une formule si `backlog.csv` est ouvert dans Excel ou LibreOffice.
-  N'ouvre pas dans un tableur un backlog dont tu ne maîtrises pas le contenu, et évite de
-  saisir des titres commençant par ces caractères.
+- **Injection de formule CSV** : protégée à l'écriture. Dans `id`, `titre`, `sprint` et
+  `assigne`, une valeur dont le premier caractère utile (espaces de tête ignorés) est `=`, `+`,
+  `-`, `@` ou une apostrophe, ainsi qu'une valeur commençant par une tabulation ou un retour
+  chariot, reçoit une apostrophe devant dans `backlog.csv`. Excel ou LibreOffice ne
+  l'interprètent alors pas comme une formule. La CLI retire cette apostrophe à la lecture.
+  Un tableur peut afficher l'apostrophe telle quelle : c'est un effet attendu de la protection.
+  Un titre ordinaire commençant par une apostrophe suivie d'une lettre, comme `'texte`, n'est
+  pas modifié.
