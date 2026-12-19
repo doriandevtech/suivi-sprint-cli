@@ -389,7 +389,11 @@ def test_velocite_etat_des_sprints(dossier: Path, capsys: pytest.CaptureFixture[
     lancer(dossier, "velocite", "--date", "2027-01-20")
 
     sortie = capsys.readouterr().out
-    lignes = {l.split()[0]: l for l in sortie.splitlines() if l.startswith(("S1 ", "S2 "))}
+    lignes = {
+        ligne.split()[0]: ligne
+        for ligne in sortie.splitlines()
+        if ligne.startswith(("S1 ", "S2 "))
+    }
     assert "terminé" in lignes["S1"]
     assert "en cours" in lignes["S2"]
 
@@ -435,9 +439,10 @@ def test_burndown_jours_feries_retire_un_jour(
 ) -> None:
     lancer(dossier, "burndown", "S1", "--jours-feries", "2027-01-06")
 
-    lignes_jours = [l for l in capsys.readouterr().out.splitlines() if l.startswith("2027-")]
+    sortie = capsys.readouterr().out
+    lignes_jours = [ligne for ligne in sortie.splitlines() if ligne.startswith("2027-")]
     assert len(lignes_jours) == 9
-    assert not any(l.startswith("2027-01-06") for l in lignes_jours)
+    assert not any(ligne.startswith("2027-01-06") for ligne in lignes_jours)
 
 
 def test_burndown_jours_feries_repetable_sans_accumulation(
@@ -448,7 +453,8 @@ def test_burndown_jours_feries_repetable_sans_accumulation(
     capsys.readouterr()
     lancer(dossier, "burndown", "S1")
 
-    lignes_jours = [l for l in capsys.readouterr().out.splitlines() if l.startswith("2027-")]
+    sortie = capsys.readouterr().out
+    lignes_jours = [ligne for ligne in sortie.splitlines() if ligne.startswith("2027-")]
     assert len(lignes_jours) == 10
 
 
