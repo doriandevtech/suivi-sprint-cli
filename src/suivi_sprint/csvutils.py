@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import csv
 import os
-import re
 import tempfile
 from collections.abc import Iterable, Iterator, Sequence
 from datetime import date
@@ -97,29 +96,38 @@ def entier_optionnel(valeur: str) -> int | None:
     return nombre
 
 
-CARACTERES_FORMULE: tuple[str, ...] = ("=", "+", "-", "@", "\t", "\r")
-
-# Apostrophe ajoutée devant une valeur qu'un tableur lirait comme formule.
+# Caractères qu'un tableur peut interpréter comme le début d'une formule.
+_DEBUTS_FORMULE: tuple[str, ...] = ("=", "+", "-", "@", "'")
+# Tabulation et retour chariot en tête : la lecture les retirerait avec les espaces.
+_BLANCS_PROTEGES: tuple[str, ...] = ("\t", "\r")
+# Apostrophe ajoutée devant une valeur à protéger.
 _PREFIXE_NEUTRALISATION = "'"
-_MOTIF_NEUTRALISE = re.compile(r"'[=+\-@\t\r']")
+
+
+def _a_neutraliser(valeur: str) -> bool:
+    """Vrai si la valeur doit être protégée à l'écriture.
+
+    La lecture retire les espaces de tête : on regarde donc le premier caractère
+    non blanc. Une apostrophe en tête est aussi protégée, pour que la lecture
+    puisse toujours distinguer une valeur protégée d'une valeur saisie telle quelle.
+    """
+    return valeur[:1] in _BLANCS_PROTEGES or valeur.lstrip()[:1] in _DEBUTS_FORMULE
 
 
 def neutraliser_formule(valeur: str) -> str:
-    """Protège une valeur contre l'injection de formule dans un tableur.
-
-    Une valeur commençant par un caractère de ``CARACTERES_FORMULE`` reçoit une
-    apostrophe devant. Une valeur qui commence déjà par une apostrophe suivie
-    d'un caractère de neutralisation la reçoit aussi, pour que
-    ``retirer_neutralisation`` la restitue à l'identique.
-    """
-    if valeur.startswith(CARACTERES_FORMULE) or _MOTIF_NEUTRALISE.match(valeur):
+    """Protège une valeur contre l'injection de formule dans un tableur."""
+    if _a_neutraliser(valeur):
         return _PREFIXE_NEUTRALISATION + valeur
     return valeur
 
 
 def retirer_neutralisation(valeur: str) -> str:
-    """Inverse ``neutraliser_formule`` : retire l'apostrophe de protection."""
-    if _MOTIF_NEUTRALISE.match(valeur):
+    """Inverse ``neutraliser_formule`` : retire l'apostrophe de protection.
+
+    Une apostrophe n'est retirée que si la valeur restante aurait été protégée,
+    ce qui rend l'aller-retour exact pour toute valeur.
+    """
+    if valeur.startswith(_PREFIXE_NEUTRALISATION) and _a_neutraliser(valeur[1:]):
         return valeur[1:]
     return valeur
 
