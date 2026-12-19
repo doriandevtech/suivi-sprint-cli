@@ -70,6 +70,10 @@ def ecrire_csv_atomique(
             ecrivain = csv.writer(f)
             ecrivain.writerow(colonnes)
             ecrivain.writerows(lignes)
+            # Force l'écriture sur disque avant le remplacement : sans cela, une
+            # coupure de courant peut laisser un fichier vide ou tronqué.
+            f.flush()
+            os.fsync(f.fileno())
         if chemin.exists():
             # mkstemp crée un fichier en 0600 : on garde les droits d'origine.
             os.chmod(tmp, chemin.stat().st_mode & 0o777)
