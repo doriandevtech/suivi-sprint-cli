@@ -24,13 +24,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
   à chaque pull request et à chaque push sur `master`.
 - Dependabot : mises à jour hebdomadaires des dépendances pip et des actions GitHub.
 
-## [0.2.0]
+## [0.2.0] - 2026-12-15
 
 ### Ajouté
 
 - `assigner --retirer` : retire un ticket de son sprint.
 
-## [0.1.0]
+## [0.1.0] - 2026-12-13
 
 Premier jalon : gestion du backlog (lister, ajouter, statut, assigner), vélocité par sprint
 avec moyenne glissante, burndown d'un sprint avec ligne idéale et écart, écriture atomique
