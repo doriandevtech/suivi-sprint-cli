@@ -139,7 +139,6 @@ Périmètres usuels : `modele` (backlog, sprints, csvutils), `metriques`, `cli`,
 Un commit = un changement cohérent qui passe `pytest`. Le corps du message, s'il existe, explique le pourquoi, pas le quoi.
 
 Chaque message de commit se termine par la ligne de co-auteur imposée par l'environnement de travail (`Co-Authored-By: ...`), séparée du corps par une ligne vide.
-- Le scaffold Node.js initial (`package.json`, `src/index.js`, README Node) ne fait pas partie de la cible. Il ne doit pas être étendu. Sa suppression est à confirmer par l'utilisateur.
 
 ## État d'avancement
 

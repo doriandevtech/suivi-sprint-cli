@@ -50,7 +50,7 @@ Le répertoire `data/` n'est pas versionné : il contient vos données réelles.
 ## Commandes
 
 ```text
-suivi-sprint [--dossier DOSSIER] COMMANDE ...
+suivi-sprint COMMANDE [--dossier DOSSIER] ...
 ```
 
 | Commande | Rôle |
