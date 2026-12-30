@@ -4,6 +4,8 @@ Outil en ligne de commande pour suivre un backlog de tickets stocké en CSV, cal
 vélocité de chaque sprint et tracer le burndown d'un sprint. Aucun serveur, aucune base de
 données, aucun réseau : tout tient dans deux fichiers CSV.
 
+Ce projet est l'étape 1 de l'auto-formation IA de son auteur : maîtriser Claude Code en profondeur (CLAUDE.md, sous-agents, hooks, commandes personnalisées, gestion du contexte), en le développant entièrement avec Claude Code.
+
 ## Installation
 
 Prérequis : Python 3.11 ou plus.
