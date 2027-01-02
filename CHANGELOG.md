@@ -3,6 +3,26 @@
 Toutes les modifications notables de ce projet sont listées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.2.2] - 2027-01-02
+
+### Corrigé
+
+- `ajouter` n'écrit plus de valeurs que la lecture rejette (estimation négative, titre ou
+  identifiant vide, identifiant en double à des espaces près). Le backlog devenait illisible.
+- Un CSV mal encodé, illisible ou inaccessible affiche un message au lieu d'une trace Python.
+- Un sprint finissant le 9999-12-31 ne provoque plus d'`OverflowError`.
+
+### Changé
+
+- `lister --sprint` refuse un sprint absent de `sprints.csv`. Avant, il affichait
+  « Aucun ticket ». La commande a donc besoin de `sprints.csv` avec ce filtre.
+- `--date` avec un statut autre que `termine` affiche un avertissement.
+- CI : règles ruff élargies, contrôle du format, actions épinglées par SHA.
+
+### Ajouté
+
+- README : usage, messages d'erreur, sécurité et limites. `SECURITY.md`.
+
 ## [0.2.1] - 2026-12-19
 
 ### Corrigé

@@ -164,10 +164,28 @@ def test_burndown_exemple_valide_a_la_main() -> None:
     assert resultat.perimetre == 13
     assert [p.restant for p in resultat.points] == [13, 13, 13, 13, 8, 5, 5, 5, 5, 5]
     assert [round(p.ideal, 1) for p in resultat.points] == [
-        11.7, 10.4, 9.1, 7.8, 6.5, 5.2, 3.9, 2.6, 1.3, 0.0,
+        11.7,
+        10.4,
+        9.1,
+        7.8,
+        6.5,
+        5.2,
+        3.9,
+        2.6,
+        1.3,
+        0.0,
     ]
     assert [round(p.ecart, 1) for p in resultat.points] == [
-        1.3, 2.6, 3.9, 5.2, 1.5, -0.2, 1.1, 2.4, 3.7, 5.0,
+        1.3,
+        2.6,
+        3.9,
+        5.2,
+        1.5,
+        -0.2,
+        1.1,
+        2.4,
+        3.7,
+        5.0,
     ]
     assert resultat.points[0].jour == date(2027, 1, 4)
     assert resultat.points[-1].jour == date(2027, 1, 15)
@@ -237,9 +255,7 @@ def test_burndown_ticket_termine_sans_date_fin_jamais_retire() -> None:
     resultat = burndown(S1, tickets)
 
     assert [p.restant for p in resultat.points] == [5] * 10
-    assert resultat.avertissements == (
-        "T-1 : terminé sans date_fin, jamais retiré du restant",
-    )
+    assert resultat.avertissements == ("T-1 : terminé sans date_fin, jamais retiré du restant",)
 
 
 def test_burndown_ticket_termine_apres_fin_du_sprint_jamais_retire() -> None:

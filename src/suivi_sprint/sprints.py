@@ -30,9 +30,7 @@ def lire_sprints(chemin: Path) -> list[Sprint]:
     return sprints
 
 
-def _sprint_depuis_valeurs(
-    valeurs: dict[str, str], chemin: Path, numero: int
-) -> Sprint:
+def _sprint_depuis_valeurs(valeurs: dict[str, str], chemin: Path, numero: int) -> Sprint:
     def erreur(message: str) -> ErreurDonnees:
         return ErreurDonnees(chemin, numero, message)
 
@@ -42,15 +40,11 @@ def _sprint_depuis_valeurs(
     try:
         debut = date_optionnelle(valeurs["debut"])
     except ValueError:
-        raise erreur(
-            f"debut invalide « {valeurs['debut']} » (format AAAA-MM-JJ attendu)"
-        ) from None
+        raise erreur(f"debut invalide « {valeurs['debut']} » (format AAAA-MM-JJ attendu)") from None
     try:
         fin = date_optionnelle(valeurs["fin"])
     except ValueError:
-        raise erreur(
-            f"fin invalide « {valeurs['fin']} » (format AAAA-MM-JJ attendu)"
-        ) from None
+        raise erreur(f"fin invalide « {valeurs['fin']} » (format AAAA-MM-JJ attendu)") from None
     if debut is None or fin is None:
         raise erreur("debut et fin sont obligatoires")
     if debut > fin:

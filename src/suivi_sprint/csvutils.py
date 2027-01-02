@@ -21,37 +21,36 @@ class ErreurDonnees(Exception):
         super().__init__(f"{repere} : {message}")
 
 
-def lire_lignes(
-    chemin: Path, colonnes: Sequence[str]
-) -> Iterator[tuple[int, dict[str, str]]]:
+def lire_lignes(chemin: Path, colonnes: Sequence[str]) -> Iterator[tuple[int, dict[str, str]]]:
     """Itère sur les lignes d'un CSV après vérification de l'en-tête.
 
     Renvoie pour chaque ligne son numéro (1 = en-tête) et ses valeurs,
     nettoyées des espaces et des valeurs manquantes.
     """
-    # utf-8-sig : tolère le BOM ajouté par Excel.
-    with chemin.open(newline="", encoding="utf-8-sig") as f:
-        lecteur = csv.DictReader(f)
-        entetes = lecteur.fieldnames
-        if not entetes:
-            raise ErreurDonnees(chemin, 1, "fichier vide ou sans en-tête")
+    try:
+        # utf-8-sig : tolère le BOM ajouté par Excel.
+        with chemin.open(newline="", encoding="utf-8-sig") as f:
+            lecteur = csv.DictReader(f)
+            entetes = lecteur.fieldnames
+            if not entetes:
+                raise ErreurDonnees(chemin, 1, "fichier vide ou sans en-tête")
 
-        manquantes = [c for c in colonnes if c not in entetes]
-        inconnues = [c for c in entetes if c not in colonnes]
-        if manquantes:
-            raise ErreurDonnees(
-                chemin, 1, f"colonnes manquantes : {', '.join(manquantes)}"
-            )
-        if inconnues:
-            raise ErreurDonnees(
-                chemin, 1, f"colonnes inconnues : {', '.join(inconnues)}"
-            )
+            manquantes = [c for c in colonnes if c not in entetes]
+            inconnues = [c for c in entetes if c not in colonnes]
+            if manquantes:
+                raise ErreurDonnees(chemin, 1, f"colonnes manquantes : {', '.join(manquantes)}")
+            if inconnues:
+                raise ErreurDonnees(chemin, 1, f"colonnes inconnues : {', '.join(inconnues)}")
 
-        for ligne in lecteur:
-            numero = lecteur.line_num
-            if None in ligne:
-                raise ErreurDonnees(chemin, numero, "trop de colonnes")
-            yield numero, {c: (ligne.get(c) or "").strip() for c in colonnes}
+            for ligne in lecteur:
+                numero = lecteur.line_num
+                if None in ligne:
+                    raise ErreurDonnees(chemin, numero, "trop de colonnes")
+                yield numero, {c: (ligne.get(c) or "").strip() for c in colonnes}
+    except UnicodeDecodeError as erreur:
+        raise ErreurDonnees(chemin, None, "fichier non encodé en UTF-8") from erreur
+    except csv.Error as erreur:
+        raise ErreurDonnees(chemin, None, f"CSV illisible ({erreur})") from erreur
 
 
 def ecrire_csv_atomique(
@@ -62,9 +61,7 @@ def ecrire_csv_atomique(
     En cas d'interruption, le fichier d'origine reste intact.
     """
     chemin.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(
-        dir=chemin.parent, prefix=f".{chemin.name}.", suffix=".tmp"
-    )
+    fd, tmp = tempfile.mkstemp(dir=chemin.parent, prefix=f".{chemin.name}.", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", newline="", encoding="utf-8") as f:
             ecrivain = csv.writer(f)

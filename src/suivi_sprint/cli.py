@@ -12,6 +12,7 @@ Codes de sortie :
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from collections.abc import Sequence
@@ -56,6 +57,16 @@ def _entier_strictement_positif(valeur: str) -> int:
     return nombre
 
 
+def _entier_positif_ou_nul(valeur: str) -> int:
+    try:
+        nombre = int(valeur)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"entier attendu (reçu : {valeur})") from None
+    if nombre < 0:
+        raise argparse.ArgumentTypeError(f"entier positif ou nul attendu (reçu : {nombre})")
+    return nombre
+
+
 def construire_parseur() -> argparse.ArgumentParser:
     # Option commune, acceptée après le nom de la sous-commande.
     commun = argparse.ArgumentParser(add_help=False)
@@ -80,11 +91,13 @@ def construire_parseur() -> argparse.ArgumentParser:
     p = sous.add_parser("ajouter", parents=[commun], help="ajouter un ticket")
     p.add_argument("titre", help="titre du ticket")
     p.add_argument("--id", help="identifiant (défaut : T-N, N suivant le plus grand)")
-    p.add_argument("--estimation", type=int, help="estimation en points")
+    p.add_argument("--estimation", type=_entier_positif_ou_nul, help="estimation en points")
     p.add_argument("--sprint", help="sprint de rattachement (doit exister)")
     p.add_argument("--assigne", help="personne assignée")
     p.add_argument("--statut", choices=STATUTS, default="backlog")
-    p.add_argument("--date", type=_date_iso, help="date de fin si statut termine (défaut : aujourd'hui)")
+    p.add_argument(
+        "--date", type=_date_iso, help="date de fin si statut termine (défaut : aujourd'hui)"
+    )
     p.set_defaults(func=cmd_ajouter)
 
     p = sous.add_parser("statut", parents=[commun], help="changer le statut d'un ticket")
@@ -98,22 +111,38 @@ def construire_parseur() -> argparse.ArgumentParser:
     )
     p.add_argument("id", help="identifiant du ticket")
     p.add_argument("sprint", nargs="?", help="nom du sprint (doit exister) ; absent avec --retirer")
-    p.add_argument("--retirer", action="store_true",
-                   help="retirer le ticket de son sprint (sans SPRINT)")
+    p.add_argument(
+        "--retirer", action="store_true", help="retirer le ticket de son sprint (sans SPRINT)"
+    )
     p.set_defaults(func=cmd_assigner)
 
-    p = sous.add_parser("velocite", parents=[commun], help="vélocité par sprint et moyenne glissante")
-    p.add_argument("--n", type=_entier_strictement_positif, default=3,
-                   help="taille de la fenêtre de moyenne (défaut : 3)")
-    p.add_argument("--date", type=_date_iso,
-                   help="date de référence : seuls les sprints finis avant cette date "
-                        "entrent dans la moyenne (défaut : aujourd'hui)")
+    p = sous.add_parser(
+        "velocite", parents=[commun], help="vélocité par sprint et moyenne glissante"
+    )
+    p.add_argument(
+        "--n",
+        type=_entier_strictement_positif,
+        default=3,
+        help="taille de la fenêtre de moyenne (défaut : 3)",
+    )
+    p.add_argument(
+        "--date",
+        type=_date_iso,
+        help="date de référence : seuls les sprints finis avant cette date "
+        "entrent dans la moyenne (défaut : aujourd'hui)",
+    )
     p.set_defaults(func=cmd_velocite)
 
     p = sous.add_parser("burndown", parents=[commun], help="burndown d'un sprint")
     p.add_argument("sprint", help="nom du sprint")
-    p.add_argument("--jours-feries", type=_date_iso, action="append", default=None,
-                   metavar="AAAA-MM-JJ", help="jour férié à exclure (répétable)")
+    p.add_argument(
+        "--jours-feries",
+        type=_date_iso,
+        action="append",
+        default=None,
+        metavar="AAAA-MM-JJ",
+        help="jour férié à exclure (répétable)",
+    )
     p.set_defaults(func=cmd_burndown)
 
     return parseur
@@ -139,6 +168,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         _erreur(str(erreur))
     except FileNotFoundError as erreur:
         _erreur(f"fichier introuvable : {erreur.filename}")
+    except BrokenPipeError:
+        # Le lecteur a fermé le tube (« | head ») : rien à signaler. Sans cette redirection,
+        # Python afficherait une erreur en vidant stdout à la sortie.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+    except OSError as erreur:
+        # filename est absent quand l'écriture elle-même échoue, par exemple disque plein.
+        if erreur.filename:
+            _erreur(f"accès impossible : {erreur.filename} ({erreur.strerror})")
+        else:
+            _erreur(f"lecture ou écriture impossible ({erreur.strerror})")
     return 1
 
 
@@ -177,22 +216,27 @@ def _verifier_sprint_existe(args: argparse.Namespace, nom: str) -> None:
 
 
 def _prochain_id(tickets: Sequence[Ticket]) -> str:
-    numeros = [
-        int(m.group(1))
-        for t in tickets
-        if (m := re.fullmatch(r"T-(\d+)", t.id))
-    ]
+    numeros = [int(m.group(1)) for t in tickets if (m := re.fullmatch(r"T-(\d+)", t.id))]
     return f"T-{max(numeros, default=0) + 1}"
+
+
+def _signaler_date_ignoree(args: argparse.Namespace) -> None:
+    if args.date and args.statut != "termine":
+        _avertir([f"--date ignorée : le statut « {args.statut} » n'a pas de date de fin"])
 
 
 # --- Formatage -------------------------------------------------------------
 
 
 def _tableau(entetes: Sequence[str], lignes: Sequence[Sequence[str]]) -> str:
-    colonnes = list(zip(entetes, *lignes)) if lignes else [(e,) for e in entetes]
+    colonnes = list(zip(entetes, *lignes, strict=True)) if lignes else [(e,) for e in entetes]
     largeurs = [max(len(str(v)) for v in colonne) for colonne in colonnes]
+
     def ligne(valeurs: Sequence[str]) -> str:
-        return "  ".join(str(v).ljust(largeur) for v, largeur in zip(valeurs, largeurs)).rstrip()
+        return "  ".join(
+            str(v).ljust(largeur) for v, largeur in zip(valeurs, largeurs, strict=True)
+        ).rstrip()
+
     return "\n".join([ligne(entetes), *(ligne(cellules) for cellules in lignes)])
 
 
@@ -202,6 +246,7 @@ def _tableau(entetes: Sequence[str], lignes: Sequence[Sequence[str]]) -> str:
 def cmd_lister(args: argparse.Namespace) -> int:
     tickets = lire_backlog(_chemin(args, NOM_BACKLOG))
     if args.sprint:
+        _verifier_sprint_existe(args, args.sprint)
         tickets = [t for t in tickets if t.sprint == args.sprint]
     if args.statut:
         tickets = [t for t in tickets if t.statut == args.statut]
@@ -229,23 +274,34 @@ def cmd_ajouter(args: argparse.Namespace) -> int:
     chemin = _chemin(args, NOM_BACKLOG)
     tickets = lire_backlog(chemin)
 
-    identifiant = args.id or _prochain_id(tickets)
+    # La lecture retire les espaces de début et de fin : on les retire avant d'écrire,
+    # pour contrôler la valeur qui sera relue.
+    titre = args.titre.strip()
+    if not titre:
+        raise ErreurCli("titre vide")
+    if args.id is not None and not args.id.strip():
+        raise ErreurCli("identifiant vide")
+    nom_sprint = (args.sprint or "").strip() or None
+    assigne = (args.assigne or "").strip() or None
+
+    identifiant = args.id.strip() if args.id is not None else _prochain_id(tickets)
     if any(t.id == identifiant for t in tickets):
         raise ErreurCli(f"l'identifiant « {identifiant} » existe déjà")
-    if args.sprint:
-        _verifier_sprint_existe(args, args.sprint)
+    if nom_sprint:
+        _verifier_sprint_existe(args, nom_sprint)
 
+    _signaler_date_ignoree(args)
     date_fin = None
     if args.statut == "termine":
         date_fin = args.date or date.today()
 
     ticket = Ticket(
         id=identifiant,
-        titre=args.titre,
+        titre=titre,
         estimation=args.estimation,
         statut=args.statut,
-        sprint=args.sprint,
-        assigne=args.assigne,
+        sprint=nom_sprint,
+        assigne=assigne,
         date_fin=date_fin,
     )
     ecrire_backlog(chemin, [*tickets, ticket])
@@ -259,6 +315,7 @@ def cmd_statut(args: argparse.Namespace) -> int:
     index = _trouver_ticket(tickets, args.id)
     ticket = tickets[index]
 
+    _signaler_date_ignoree(args)
     date_fin = None
     if args.statut == "termine":
         # Un ticket déjà terminé garde sa date, sauf si --date est fourni.
@@ -319,7 +376,9 @@ def cmd_velocite(args: argparse.Namespace) -> int:
         print("\nMoyenne indisponible : aucun sprint terminé.")
     else:
         fenetre = min(args.n, len(valeurs))
-        print(f"\nMoyenne glissante sur les {fenetre} derniers sprints terminés : {moyenne:.1f} pts")
+        print(
+            f"\nMoyenne glissante sur les {fenetre} derniers sprints terminés : {moyenne:.1f} pts"
+        )
     return 0
 
 

@@ -14,9 +14,7 @@ import pytest
 from suivi_sprint.csvutils import ecrire_csv_atomique
 
 
-def test_fsync_avant_remplacement(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_fsync_avant_remplacement(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     evenements: list[str] = []
     fsync_reel = os.fsync
     replace_reel = os.replace
@@ -25,9 +23,7 @@ def test_fsync_avant_remplacement(
         evenements.append("fsync")
         fsync_reel(fd)
 
-    def replace_espion(
-        source: str | os.PathLike[str], cible: str | os.PathLike[str]
-    ) -> None:
+    def replace_espion(source: str | os.PathLike[str], cible: str | os.PathLike[str]) -> None:
         evenements.append("replace")
         replace_reel(source, cible)
 
