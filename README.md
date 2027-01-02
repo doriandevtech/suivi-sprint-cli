@@ -36,7 +36,7 @@ L'installation en mode éditable (`-e`) installe la commande `suivi-sprint` et l
 
 ```bash
 suivi-sprint lister --dossier exemples          # essayer sur les données fictives
-mkdir -p data && cp exemples/*.csv data/        # partir des exemples pour vos données
+mkdir -p data && cp -n exemples/*.csv data/     # -n : n'écrase pas vos fichiers existants
 suivi-sprint lister                             # lit data/ par défaut
 ```
 
