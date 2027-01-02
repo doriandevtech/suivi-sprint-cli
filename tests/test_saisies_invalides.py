@@ -86,12 +86,12 @@ def test_csv_non_utf8(dossier: Path, capsys: pytest.CaptureFixture[str]) -> None
     assert "backlog.csv" in erreur and "UTF-8" in erreur
 
 
-def test_csv_illisible_par_le_module_csv(
-    dossier: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_csv_illisible_par_le_module_csv(dossier: Path, capsys: pytest.CaptureFixture[str]) -> None:
     # Champ plus long que la limite du module csv (131 072 caractères).
     (dossier / "backlog.csv").write_text(
-        "id,titre,estimation,statut,sprint,assigne,date_fin\nA," + "x" * 200_000 + ",1,backlog,,,\n",
+        "id,titre,estimation,statut,sprint,assigne,date_fin\nA,"
+        + "x" * 200_000
+        + ",1,backlog,,,\n",
         encoding="utf-8",
     )
 

@@ -62,13 +62,10 @@ def velocites(sprints: Sequence[Sprint], tickets: Sequence[Ticket]) -> ResultatV
             if ticket.sprint != sprint.nom or ticket.statut != "termine":
                 continue
             if ticket.estimation is None:
-                avertissements.append(
-                    f"{ticket.id} : terminé sans estimation, compté 0 point"
-                )
+                avertissements.append(f"{ticket.id} : terminé sans estimation, compté 0 point")
             if ticket.date_fin is None:
                 avertissements.append(
-                    f"{ticket.id} : terminé sans date_fin, "
-                    f"compté dans la vélocité de {sprint.nom}"
+                    f"{ticket.id} : terminé sans date_fin, compté dans la vélocité de {sprint.nom}"
                 )
             total += ticket.estimation or 0
         par_sprint[sprint.nom] = total
@@ -90,9 +87,7 @@ def moyenne_glissante(valeurs: Sequence[float], n: int) -> float | None:
     return sum(fenetre) / len(fenetre)
 
 
-def jours_ouvres(
-    debut: date, fin: date, jours_feries: Iterable[date] = ()
-) -> list[date]:
+def jours_ouvres(debut: date, fin: date, jours_feries: Iterable[date] = ()) -> list[date]:
     """Jours du lundi au vendredi entre ``debut`` et ``fin`` inclus, hors jours fériés.
 
     Renvoie une liste vide si ``fin`` est antérieure à ``debut``.
@@ -139,10 +134,7 @@ def burndown(
         if ticket.statut != "termine":
             continue
         if ticket.date_fin is None:
-            avertissements.append(
-                f"{ticket.id} : terminé sans date_fin, "
-                "jamais retiré du restant"
-            )
+            avertissements.append(f"{ticket.id} : terminé sans date_fin, jamais retiré du restant")
         elif ticket.date_fin > sprint.fin:
             avertissements.append(
                 f"{ticket.id} : terminé le {ticket.date_fin}, après la fin du sprint, "

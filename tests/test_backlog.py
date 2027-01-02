@@ -99,9 +99,7 @@ def test_estimation_negative(tmp_path: Path) -> None:
 
 
 def test_date_fin_mal_formee(tmp_path: Path) -> None:
-    chemin = ecrire_fixture(
-        tmp_path, ENTETE + "T-1,Login,3,en_cours,S1,,02/03/2026\n"
-    )
+    chemin = ecrire_fixture(tmp_path, ENTETE + "T-1,Login,3,en_cours,S1,,02/03/2026\n")
 
     with pytest.raises(ErreurDonnees, match="date_fin invalide"):
         lire_backlog(chemin)

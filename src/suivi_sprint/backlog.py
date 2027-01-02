@@ -66,9 +66,7 @@ def ecrire_backlog(chemin: Path, tickets: Sequence[Ticket]) -> None:
     ecrire_csv_atomique(chemin, COLONNES, lignes)
 
 
-def _ticket_depuis_valeurs(
-    valeurs: dict[str, str], chemin: Path, numero: int
-) -> Ticket:
+def _ticket_depuis_valeurs(valeurs: dict[str, str], chemin: Path, numero: int) -> Ticket:
     def erreur(message: str) -> ErreurDonnees:
         return ErreurDonnees(chemin, numero, message)
 

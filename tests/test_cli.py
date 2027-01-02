@@ -89,9 +89,7 @@ def test_jours_feries_mal_formee_affiche_le_format_attendu(
         ["burndown", "S1"],
     ],
 )
-def test_chaque_sous_commande_renvoie_0_en_cas_de_succes(
-    dossier: Path, args: list[str]
-) -> None:
+def test_chaque_sous_commande_renvoie_0_en_cas_de_succes(dossier: Path, args: list[str]) -> None:
     assert lancer(dossier, *args) == 0
 
 
@@ -146,8 +144,7 @@ def test_csv_invalide_affiche_fichier_et_ligne(
     dossier: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     (dossier / "backlog.csv").write_text(
-        "id,titre,estimation,statut,sprint,assigne,date_fin\n"
-        "T-1,Login,3,fini,,,\n",
+        "id,titre,estimation,statut,sprint,assigne,date_fin\nT-1,Login,3,fini,,,\n",
         encoding="utf-8",
     )
 
@@ -162,9 +159,7 @@ def test_csv_invalide_affiche_fichier_et_ligne(
 # --- lister ----------------------------------------------------------------
 
 
-def test_lister_affiche_tous_les_tickets(
-    dossier: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_lister_affiche_tous_les_tickets(dossier: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert lancer(dossier, "lister") == 0
 
     sortie = capsys.readouterr().out
@@ -358,9 +353,7 @@ def test_assigner_retirer_sur_ticket_inconnu_renvoie_1(
 # --- velocite --------------------------------------------------------------
 
 
-def test_velocite_valeurs_de_l_exemple(
-    dossier: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_velocite_valeurs_de_l_exemple(dossier: Path, capsys: pytest.CaptureFixture[str]) -> None:
     code = lancer(dossier, "velocite", "--date", "2027-02-01")
 
     assert code == 0
@@ -390,9 +383,7 @@ def test_velocite_etat_des_sprints(dossier: Path, capsys: pytest.CaptureFixture[
 
     sortie = capsys.readouterr().out
     lignes = {
-        ligne.split()[0]: ligne
-        for ligne in sortie.splitlines()
-        if ligne.startswith(("S1 ", "S2 "))
+        ligne.split()[0]: ligne for ligne in sortie.splitlines() if ligne.startswith(("S1 ", "S2 "))
     }
     assert "terminé" in lignes["S1"]
     assert "en cours" in lignes["S2"]
@@ -404,8 +395,7 @@ def test_velocite_refuse_ticket_termine_sans_date_a_la_lecture(
     # Le chargeur rejette ce cas (règle de l'étape 1) : l'avertissement de
     # metrics.py n'est donc jamais atteint depuis la CLI.
     (dossier / "backlog.csv").write_text(
-        "id,titre,estimation,statut,sprint,assigne,date_fin\n"
-        "T-1,Login,5,termine,S1,,\n",
+        "id,titre,estimation,statut,sprint,assigne,date_fin\nT-1,Login,5,termine,S1,,\n",
         encoding="utf-8",
     )
 
@@ -465,9 +455,7 @@ def test_burndown_sprint_inconnu(dossier: Path, capsys: pytest.CaptureFixture[st
     assert "sprint inconnu « S9 » (sprints connus : S1, S2)" in capsys.readouterr().err
 
 
-def test_burndown_sprint_sans_jour_ouvre(
-    dossier: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_burndown_sprint_sans_jour_ouvre(dossier: Path, capsys: pytest.CaptureFixture[str]) -> None:
     (dossier / "sprints.csv").write_text(
         "nom,debut,fin,capacite\nW,2027-01-09,2027-01-10,\n", encoding="utf-8"
     )
@@ -482,8 +470,7 @@ def test_burndown_refuse_ticket_termine_sans_date_a_la_lecture(
     dossier: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     (dossier / "backlog.csv").write_text(
-        "id,titre,estimation,statut,sprint,assigne,date_fin\n"
-        "T-1,Login,5,termine,S1,,\n",
+        "id,titre,estimation,statut,sprint,assigne,date_fin\nT-1,Login,5,termine,S1,,\n",
         encoding="utf-8",
     )
 
@@ -497,8 +484,7 @@ def test_burndown_avertit_pour_ticket_termine_hors_sprint(
     dossier: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     (dossier / "backlog.csv").write_text(
-        "id,titre,estimation,statut,sprint,assigne,date_fin\n"
-        "T-1,Login,5,termine,S1,,2027-01-18\n",
+        "id,titre,estimation,statut,sprint,assigne,date_fin\nT-1,Login,5,termine,S1,,2027-01-18\n",
         encoding="utf-8",
     )
 
