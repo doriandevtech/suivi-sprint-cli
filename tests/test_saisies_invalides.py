@@ -1,6 +1,10 @@
 """Saisies et fichiers invalides : message clair, code de sortie, backlog intact."""
 
+import errno
+import os
 import shutil
+import subprocess
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -124,3 +128,37 @@ def test_date_ignoree_signalee(
 ) -> None:
     assert lancer(dossier, *args) == 0
     assert "--date ignorée" in capsys.readouterr().err
+
+
+def test_disque_plein_donne_un_message_sans_none(
+    dossier: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def disque_plein(fd: int) -> None:
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    avant = (dossier / "backlog.csv").read_bytes()
+    monkeypatch.setattr(os, "fsync", disque_plein)
+
+    assert lancer(dossier, "ajouter", "Titre") == 1
+    erreur = capsys.readouterr().err
+    assert "No space left" in erreur and "None" not in erreur
+    assert (dossier / "backlog.csv").read_bytes() == avant
+
+
+def test_sortie_coupee_par_le_lecteur_reste_silencieuse(dossier: Path) -> None:
+    with (dossier / "backlog.csv").open("a", encoding="utf-8") as f:
+        f.writelines(f"Z-{i},Titre {i},1,backlog,,,\n" for i in range(20_000))
+
+    processus = subprocess.Popen(
+        [sys.executable, "-m", "suivi_sprint", "lister", "--dossier", str(dossier)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env={**os.environ, "PYTHONPATH": str(EXEMPLES.parent / "src")},
+    )
+    assert processus.stdout is not None and processus.stderr is not None
+    processus.stdout.readline()
+    processus.stdout.close()
+
+    assert processus.stderr.read() == b""
+    processus.stderr.close()
+    processus.wait(timeout=30)

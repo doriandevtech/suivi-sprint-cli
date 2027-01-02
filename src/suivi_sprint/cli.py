@@ -12,6 +12,7 @@ Codes de sortie :
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from collections.abc import Sequence
@@ -167,8 +168,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         _erreur(str(erreur))
     except FileNotFoundError as erreur:
         _erreur(f"fichier introuvable : {erreur.filename}")
+    except BrokenPipeError:
+        # Le lecteur a fermé le tube (« | head ») : rien à signaler. Sans cette redirection,
+        # Python afficherait une erreur en vidant stdout à la sortie.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
     except OSError as erreur:
-        _erreur(f"accès impossible : {erreur.filename} ({erreur.strerror})")
+        # filename est absent quand l'écriture elle-même échoue, par exemple disque plein.
+        if erreur.filename:
+            _erreur(f"accès impossible : {erreur.filename} ({erreur.strerror})")
+        else:
+            _erreur(f"lecture ou écriture impossible ({erreur.strerror})")
     return 1
 
 
