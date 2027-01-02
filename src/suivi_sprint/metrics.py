@@ -103,6 +103,9 @@ def jours_ouvres(
     while jour <= fin:
         if jour.weekday() < 5 and jour not in feries:
             jours.append(jour)
+        # Sortie avant d'incrémenter : après date.max, il n'y a plus de date.
+        if jour == fin:
+            break
         jour += timedelta(days=1)
     return jours
 

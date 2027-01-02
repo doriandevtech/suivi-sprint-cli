@@ -56,6 +56,16 @@ def _entier_strictement_positif(valeur: str) -> int:
     return nombre
 
 
+def _entier_positif_ou_nul(valeur: str) -> int:
+    try:
+        nombre = int(valeur)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"entier attendu (reçu : {valeur})") from None
+    if nombre < 0:
+        raise argparse.ArgumentTypeError(f"entier positif ou nul attendu (reçu : {nombre})")
+    return nombre
+
+
 def construire_parseur() -> argparse.ArgumentParser:
     # Option commune, acceptée après le nom de la sous-commande.
     commun = argparse.ArgumentParser(add_help=False)
@@ -80,7 +90,7 @@ def construire_parseur() -> argparse.ArgumentParser:
     p = sous.add_parser("ajouter", parents=[commun], help="ajouter un ticket")
     p.add_argument("titre", help="titre du ticket")
     p.add_argument("--id", help="identifiant (défaut : T-N, N suivant le plus grand)")
-    p.add_argument("--estimation", type=int, help="estimation en points")
+    p.add_argument("--estimation", type=_entier_positif_ou_nul, help="estimation en points")
     p.add_argument("--sprint", help="sprint de rattachement (doit exister)")
     p.add_argument("--assigne", help="personne assignée")
     p.add_argument("--statut", choices=STATUTS, default="backlog")
@@ -139,6 +149,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         _erreur(str(erreur))
     except FileNotFoundError as erreur:
         _erreur(f"fichier introuvable : {erreur.filename}")
+    except OSError as erreur:
+        _erreur(f"accès impossible : {erreur.filename} ({erreur.strerror})")
     return 1
 
 
@@ -185,6 +197,11 @@ def _prochain_id(tickets: Sequence[Ticket]) -> str:
     return f"T-{max(numeros, default=0) + 1}"
 
 
+def _signaler_date_ignoree(args: argparse.Namespace) -> None:
+    if args.date and args.statut != "termine":
+        _avertir([f"--date ignorée : le statut « {args.statut} » n'a pas de date de fin"])
+
+
 # --- Formatage -------------------------------------------------------------
 
 
@@ -202,6 +219,7 @@ def _tableau(entetes: Sequence[str], lignes: Sequence[Sequence[str]]) -> str:
 def cmd_lister(args: argparse.Namespace) -> int:
     tickets = lire_backlog(_chemin(args, NOM_BACKLOG))
     if args.sprint:
+        _verifier_sprint_existe(args, args.sprint)
         tickets = [t for t in tickets if t.sprint == args.sprint]
     if args.statut:
         tickets = [t for t in tickets if t.statut == args.statut]
@@ -229,23 +247,34 @@ def cmd_ajouter(args: argparse.Namespace) -> int:
     chemin = _chemin(args, NOM_BACKLOG)
     tickets = lire_backlog(chemin)
 
-    identifiant = args.id or _prochain_id(tickets)
+    # La lecture retire les espaces de début et de fin : on les retire avant d'écrire,
+    # pour contrôler la valeur qui sera relue.
+    titre = args.titre.strip()
+    if not titre:
+        raise ErreurCli("titre vide")
+    if args.id is not None and not args.id.strip():
+        raise ErreurCli("identifiant vide")
+    nom_sprint = (args.sprint or "").strip() or None
+    assigne = (args.assigne or "").strip() or None
+
+    identifiant = args.id.strip() if args.id is not None else _prochain_id(tickets)
     if any(t.id == identifiant for t in tickets):
         raise ErreurCli(f"l'identifiant « {identifiant} » existe déjà")
-    if args.sprint:
-        _verifier_sprint_existe(args, args.sprint)
+    if nom_sprint:
+        _verifier_sprint_existe(args, nom_sprint)
 
+    _signaler_date_ignoree(args)
     date_fin = None
     if args.statut == "termine":
         date_fin = args.date or date.today()
 
     ticket = Ticket(
         id=identifiant,
-        titre=args.titre,
+        titre=titre,
         estimation=args.estimation,
         statut=args.statut,
-        sprint=args.sprint,
-        assigne=args.assigne,
+        sprint=nom_sprint,
+        assigne=assigne,
         date_fin=date_fin,
     )
     ecrire_backlog(chemin, [*tickets, ticket])
@@ -259,6 +288,7 @@ def cmd_statut(args: argparse.Namespace) -> int:
     index = _trouver_ticket(tickets, args.id)
     ticket = tickets[index]
 
+    _signaler_date_ignoree(args)
     date_fin = None
     if args.statut == "termine":
         # Un ticket déjà terminé garde sa date, sauf si --date est fourni.
