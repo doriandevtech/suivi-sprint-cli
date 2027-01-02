@@ -220,11 +220,13 @@ def _signaler_date_ignoree(args: argparse.Namespace) -> None:
 
 
 def _tableau(entetes: Sequence[str], lignes: Sequence[Sequence[str]]) -> str:
-    colonnes = list(zip(entetes, *lignes)) if lignes else [(e,) for e in entetes]
+    colonnes = list(zip(entetes, *lignes, strict=True)) if lignes else [(e,) for e in entetes]
     largeurs = [max(len(str(v)) for v in colonne) for colonne in colonnes]
 
     def ligne(valeurs: Sequence[str]) -> str:
-        return "  ".join(str(v).ljust(largeur) for v, largeur in zip(valeurs, largeurs)).rstrip()
+        return "  ".join(
+            str(v).ljust(largeur) for v, largeur in zip(valeurs, largeurs, strict=True)
+        ).rstrip()
 
     return "\n".join([ligne(entetes), *(ligne(cellules) for cellules in lignes)])
 
